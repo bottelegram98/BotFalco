@@ -1,4 +1,5 @@
 require('dotenv').config();
+const http = require('http');
 const { Telegraf, session, Scenes, Markup } = require('telegraf');
 
 // Chargement des variables d'environnement
@@ -330,10 +331,27 @@ bot.action('START_ORDER', (ctx) => {
   ctx.scene.enter('service-wizard');
 });
 
+const PORT = Number(process.env.PORT) || 3000;
+
+const healthServer = http.createServer((req, res) => {
+  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end('BotFalco OK');
+});
+
+healthServer.listen(PORT, () => {
+  console.log(`🌐 Health server listening on port ${PORT}`);
+});
+
 bot.launch().then(() => {
   console.log("🟢 Le bot de service est démarré et écoute les messages.");
 });
 
 // Arrêt propre en cas de fermeture du script
-process.once('SIGINT', () => bot.stop('SIGINT'));
-process.once('SIGTERM', () => bot.stop('SIGTERM'));
+process.once('SIGINT', () => {
+  bot.stop('SIGINT');
+  healthServer.close();
+});
+process.once('SIGTERM', () => {
+  bot.stop('SIGTERM');
+  healthServer.close();
+});
