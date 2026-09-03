@@ -332,14 +332,15 @@ bot.action('START_ORDER', (ctx) => {
 });
 
 const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
 
 const healthServer = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
   res.end('BotFalco OK');
 });
 
-healthServer.listen(PORT, () => {
-  console.log(`🌐 Health server listening on port ${PORT}`);
+healthServer.listen(PORT, HOST, () => {
+  console.log(`🌐 Health server listening on ${HOST}:${PORT}`);
 });
 
 bot.launch().then(() => {
